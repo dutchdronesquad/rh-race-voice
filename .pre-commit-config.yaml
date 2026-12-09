@@ -59,5 +59,6 @@ repos:
     rev: v4.0.0
     hooks:
       - id: rhfest
+        language_version: python3.15
         name: 🎉 Check RHFest
         stages: [pre-commit, pre-push, manual]

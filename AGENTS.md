@@ -85,7 +85,7 @@ List only additional packages that RotorHazard does not provide in `custom_plugi
 
 ## Development Checks
 
-Python requires 3.12 or newer. Use `uv sync --all-groups` for the Python environment. The RHFest v4 hook uses an isolated Python environment; Docker is not required for validation. Run `uv run prek run rhfest --all-files` from the repository root.
+Python requires 3.12 or newer. Use `uv sync --all-groups` for the Python environment. The RHFest v4 hook uses an isolated Python 3.15 environment (`uv python install 3.15`); Docker is not required for validation. Run `uv run prek run rhfest --all-files` from the repository root.
 
 Useful checks:
 

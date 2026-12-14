@@ -1,0 +1,2 @@
+# Remove when aiosendspin no longer requires orjson.
+orjson

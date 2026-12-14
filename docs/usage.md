@@ -365,3 +365,9 @@ The plugin identifies its requests with a `RaceVoice/1.0` User-Agent. This does 
 - **Duplicate voice callouts or tones**: set RotorHazard Voice Volume and Tone Volume to `0` in regular RotorHazard browser clients.
 - **First phrase is slow**: the selected Piper model may still be downloading or loading.
 - **Browser playback stutters**: test Safari or Chrome incognito with extensions disabled, then validate on the race network.
+
+### Temporary JSON security mitigation
+
+The Sendspin service uses `meteorjson[orjson]` while aiosendspin still depends on orjson. The development environment, Docker image and Debian bundle exclude the vulnerable upstream package. The Debian launcher processes the bundled site configuration before loading the service so the compatibility import hook also runs outside a virtual environment. Update or rebuild the separate service to apply the fix; updating the RotorHazard plugin alone does not update that runtime.
+
+This is a temporary measure: Trail of Bits guarantees meteorjson security maintenance only through May 31, 2027. Replace this compatibility dependency with an aiosendspin release that uses a maintained JSON backend before that date. See the [security advisory](https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/).

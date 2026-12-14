@@ -164,6 +164,8 @@ def _build_app(runtime_python: Path) -> None:
             str(runtime_python),
             "--target",
             str(APP_BUILD_ROOT),
+            "--excludes",
+            str(PROJECT_ROOT / "packaging" / "orjson-excludes.txt"),
             *_service_dependencies(),
         ]
     )
@@ -281,7 +283,12 @@ set -eu
 export SENDSPIN_SERVICE_VERSION={quoted_version}
 export PYTHONHOME=/opt/{PACKAGE_NAME}/runtime
 export PYTHONPATH=/opt/{PACKAGE_NAME}/app
-exec /opt/{PACKAGE_NAME}/runtime/bin/{python_name} -m sendspin_service "$@"
+exec /opt/{PACKAGE_NAME}/runtime/bin/{python_name} -c '
+import runpy
+import site
+site.addsitedir("/opt/{PACKAGE_NAME}/app")
+runpy.run_module("sendspin_service", run_name="__main__", alter_sys=True)
+' "$@"
 """,
         encoding="utf-8",
     )

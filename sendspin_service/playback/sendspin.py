@@ -363,7 +363,7 @@ class SendSpinServer:
     @staticmethod
     async def _admit_player(server: AioSendspinServer, client_id: str) -> None:
         # Preserve Race Voice's open playback endpoint. SDK 5 connects using
-        # encrypted unpaired access, which 9.x requires the server to approve.
+        # encrypted unpaired access, which requires server approval.
         # The task runs after the synchronous client-attachment event returns.
         client = server.get_client(client_id)
         if client is None:
@@ -377,7 +377,7 @@ class SendSpinServer:
                     client_id,
                 )
             try:
-                await server.trust_unpaired(client_id)
+                await server.approve_unpaired(client_id)
             except Exception:
                 logger.exception(
                     "Sendspin service: could not admit player %s", client_id

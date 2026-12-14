@@ -1,4 +1,4 @@
-"""Verify the Sendspin dependency uses the patched parser in both layouts."""
+"""Verify Sendspin uses standard JSON without vulnerable or temporary parsers."""
 # ruff: noqa: PT009
 
 from __future__ import annotations
@@ -8,35 +8,41 @@ import sys
 import unittest
 from pathlib import Path
 
-import meteorjson
+import aiosendspin
 
 
 class JSONSecurityTests(unittest.TestCase):
-    """Check cold-process imports, including the Debian target directory layout."""
+    """Check clean-process imports in normal and bundled service layouts."""
 
     def test_virtual_environment_parser(self) -> None:
-        """Normal startup must load the shim without upstream orjson installed."""
+        """Normal startup must not need upstream or replacement orjson packages."""
         self._check_parser([])
 
     def test_bundled_parser(self) -> None:
-        """Process bundled .pth files before importing the service dependencies."""
+        """Bundled dependencies must work without processing startup hooks."""
         self._check_parser(["-S"])
 
     def _check_parser(self, flags: list[str]) -> None:
-        site_packages = str(Path(meteorjson.__file__).parent.parent)
+        site_packages = str(Path(aiosendspin.__file__).parent.parent)
         script = """
-import site
 import sys
-site.addsitedir(sys.argv[1])
+sys.path.insert(0, sys.argv[1])
 from importlib.metadata import distributions
 import aiosendspin.server
-import meteorjson
-import orjson
-assert orjson is meteorjson
-assert not any(d.metadata['Name'] == 'orjson' for d in distributions())
-assert orjson.loads(b'{"admin":false,"group:tkim2bobgfja6gmln7n":true}') == {
-    'admin': False, 'group:tkim2bobgfja6gmln7n': True,
+from aiosendspin.models.core import DeviceInfo
+from aiosendspin.util import json_loads
+assert not {'orjson', 'meteorjson', 'meteorjson-orjson'} & {
+    d.metadata['Name'] for d in distributions()
 }
+assert not {'orjson', 'meteorjson', '_meteorjson_orjson'} & set(sys.modules)
+payload = json_loads(
+    '{"product_name":"Race Voice","manufacturer":"DDS",'
+    '"admin":false,"group:tkim2bobgfja6gmln7n":true}'
+)
+assert payload['admin'] is False
+assert payload['group:tkim2bobgfja6gmln7n'] is True
+model = DeviceInfo.from_dict(payload)
+assert DeviceInfo.from_json(model.to_json()) == model
 """
         result = subprocess.run(  # noqa: S603
             [sys.executable, *flags, "-c", script, site_packages],

@@ -10,8 +10,7 @@ dependencies = [
 
 [project.optional-dependencies]
 sendspin-service = [
-    "aiosendspin>=10.2,<11",
-    "meteorjson[orjson]>=3.13.0,<4",
+    "aiosendspin>=14.0.0,<15",
     "av>=17.0.1",
     "numpy>=2.4.5",
     "pillow>=12.2.0",
@@ -58,7 +57,3 @@ lint.ignore = [
   "CPY001",  # Project does not require per-file copyright notices
   "PLR0917", # Existing callback/API signatures can require more than five positional arguments
 ]
-
-[tool.uv]
-# aiosendspin still imports orjson; use the patched compatibility package.
-exclude-dependencies = ["orjson"]

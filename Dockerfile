@@ -42,7 +42,6 @@ ENV SENDSPIN_STATE_DIR=/var/lib/sendspin-service
 WORKDIR /opt/sendspin-service
 
 COPY pyproject.toml uv.lock ./
-COPY packaging/orjson-excludes.txt /tmp/orjson-excludes.txt
 
 RUN python3 - <<'PY' > /tmp/sendspin-service-requirements.txt
 import tomllib
@@ -56,8 +55,8 @@ RUN apt-get update && apt-get install --no-install-recommends -y libstdc++6 \
 
 RUN --mount=from=uv,source=/uv,target=/usr/local/bin/uv \
     --mount=type=cache,target=/root/.cache/uv \
-    uv pip install --system --excludes /tmp/orjson-excludes.txt --requirements /tmp/sendspin-service-requirements.txt \
-    && rm /tmp/sendspin-service-requirements.txt /tmp/orjson-excludes.txt
+    uv pip install --system --requirements /tmp/sendspin-service-requirements.txt \
+    && rm /tmp/sendspin-service-requirements.txt
 
 COPY sendspin_service ./sendspin_service
 COPY custom_plugins ./custom_plugins

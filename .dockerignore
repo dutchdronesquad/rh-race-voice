@@ -11,3 +11,5 @@
 !custom_plugins/
 !custom_plugins/race_voice/
 !custom_plugins/race_voice/**
+!packaging/
+!packaging/orjson-excludes.txt

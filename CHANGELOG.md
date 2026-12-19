@@ -6,6 +6,10 @@ This changelog is intentionally concise. GitHub Releases can carry the fuller ch
 
 ## [Unreleased]
 
+### Sendspin security update
+
+The standalone service now uses aiosendspin 14 with its standard-library JSON implementation. Update or rebuild the separate service to apply the security fix; updating only the RotorHazard plugin does not update that runtime. The temporary meteorjson dependency and installation workarounds are no longer needed.
+
 ### Medium-quality voices
 
 High-quality models are no longer available for race callouts. Existing Cori High, Lessac High and Thorsten High selections automatically move to the corresponding Medium voice when RotorHazard starts or restores those settings. The new selection is saved and an operator notification asks for pre-cache preparation.

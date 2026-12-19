@@ -1,4 +1,4 @@
-"""Cover the aiosendspin 9 server API and open playback admission."""
+"""Cover the aiosendspin 14 server API and open playback admission."""
 
 # Use the standard-library test runner.
 # ruff: noqa: PT009, PT027, SLF001
@@ -90,22 +90,22 @@ class SendspinStartupTests(unittest.IsolatedAsyncioTestCase):
     async def test_admits_unpaired_encrypted_player(self) -> None:
         """Connected SDK 5 players must receive playback roles without pairing."""
         server = Mock()
-        server.trust_unpaired = AsyncMock()
+        server.approve_unpaired = AsyncMock()
         server.get_client.return_value.connection_security.psk_category = (
             PskCategory.SENTINEL
         )
         await SendSpinServer._admit_player(server, "browser-player")
-        server.trust_unpaired.assert_awaited_once_with("browser-player")
+        server.approve_unpaired.assert_awaited_once_with("browser-player")
 
     async def test_preserves_paired_and_legacy_clients(self) -> None:
         """Do not change existing pairing or treat legacy clients as encrypted."""
         for security in (None, Mock(psk_category=PskCategory.LONG_TERM)):
             with self.subTest(security=security):
                 server = Mock()
-                server.trust_unpaired = AsyncMock()
+                server.approve_unpaired = AsyncMock()
                 server.get_client.return_value.connection_security = security
                 await SendSpinServer._admit_player(server, "other-player")
-                server.trust_unpaired.assert_not_awaited()
+                server.approve_unpaired.assert_not_awaited()
 
     async def test_admission_does_not_depend_on_product_version(self) -> None:
         """Player product/version metadata must not restrict admission."""
@@ -121,7 +121,7 @@ class SendspinStartupTests(unittest.IsolatedAsyncioTestCase):
             ("Sendspin for Windows", "unknown"),
         ):
             with self.subTest(product=product, version=version):
-                server = Mock(trust_unpaired=AsyncMock())
+                server = Mock(approve_unpaired=AsyncMock())
                 client = server.get_client.return_value
                 client.info.device_info.product_name = product
                 client.info.device_info.software_version = version
@@ -129,4 +129,4 @@ class SendspinStartupTests(unittest.IsolatedAsyncioTestCase):
                 client.connection.disconnect = AsyncMock()
                 await SendSpinServer._admit_player(server, "supported-player")
                 client.connection.disconnect.assert_not_awaited()
-                server.trust_unpaired.assert_awaited_once_with("supported-player")
+                server.approve_unpaired.assert_awaited_once_with("supported-player")

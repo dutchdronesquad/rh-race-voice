@@ -240,7 +240,7 @@ Race Voice checks each configured Sendspin service's health and installed `aiose
 
 An older service may not report its `aiosendspin` version. In that case the plugin warns that browser compatibility cannot be verified. A startup warning does not disable later playback attempts. Update the separate `sendspin-service` installation to address a backend version mismatch: updating RotorHazard's venv does not update the service's bundled Python environment. If an update prevents the service from starting, check `journalctl -u sendspin-service` for dependency or startup errors.
 
-The service supports `aiosendspin` 10.x and stores its server identity and pairing data in systemd's state directory (`/var/lib/sendspin-service` for the `.deb`). Standalone runs default to `~/.local/share/sendspin-service`; `SENDSPIN_STATE_DIR` overrides the location. Docker Compose keeps this directory in the `sendspin-state` volume. Preserve these files across updates so the server retains its identity. Playback remains open to clients that can reach port `8927`: encrypted browser players are admitted automatically, and legacy unencrypted players remain supported.
+The service supports `aiosendspin` 14.x and stores its server identity and pairing data in systemd's state directory (`/var/lib/sendspin-service` for the `.deb`). Standalone runs default to `~/.local/share/sendspin-service`; `SENDSPIN_STATE_DIR` overrides the location. Docker Compose keeps this directory in the `sendspin-state` volume. Preserve these files across updates so the server retains its identity. Playback remains open to clients that can reach port `8927`: encrypted browser players are admitted automatically, and legacy unencrypted players remain supported.
 
 Each service advances its own audio programme even when no players are connected. A first listener joining during the audio check hears the remaining track at its current position. Audio that has already ended is not replayed, and **Stop audio** or a race-context change cancels unattended playback too. For a cloud relay, update the cloud service to receive this behavior; updating only the local primary does not update the relay receiver.
 
@@ -365,3 +365,7 @@ The plugin identifies its requests with a `RaceVoice/1.0` User-Agent. This does 
 - **Duplicate voice callouts or tones**: set RotorHazard Voice Volume and Tone Volume to `0` in regular RotorHazard browser clients.
 - **First phrase is slow**: the selected Piper model may still be downloading or loading.
 - **Browser playback stutters**: test Safari or Chrome incognito with extensions disabled, then validate on the race network.
+
+### JSON security update
+
+The Sendspin service requires aiosendspin 14.0.0 or newer in the 14.x series. Its JSON implementation uses Python's standard library, so neither orjson nor the temporary meteorjson compatibility package is needed. Update or rebuild the separate service to apply the fix; updating the RotorHazard plugin alone does not update its runtime.

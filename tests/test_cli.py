@@ -117,7 +117,8 @@ class StatusTests(unittest.TestCase):
             f"SENDSPIN_INGEST_PORT={self.server.server_port}\n"
             "SENDSPIN_API_TOKEN=$(touch forbidden)\n"
         )
-        with patch.dict(os.environ, {}, clear=True):
+        # A cached urllib opener can still use a proxy after the environment is cleared.
+        with patch.dict(os.environ, {"NO_PROXY": "127.0.0.1"}, clear=True):
             code, output = self.run_status("--env-file", str(config))
         self.assertEqual(code, 0)
         self.assertIn("Running aiosendspin: 10.2.2", output)
